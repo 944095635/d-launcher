@@ -11,7 +11,7 @@ class CharacterCard extends StatelessWidget {
     this.backgroundColor = Colors.black,
     this.imageAsset,
     this.textColor = Colors.white,
-    this.maskColor = CardMaskColor.black,
+    this.maskColor = CardMaskColor.none,
     this.isFocused = false,
     this.child,
   });
@@ -35,7 +35,7 @@ class CharacterCard extends StatelessWidget {
   /// 卡面文字颜色，默认白
   final Color textColor;
 
-  /// 底部渐变蒙版颜色，默认黑，垫在名称下提升可读性
+  /// 底部渐变蒙版颜色，默认不使用，垫在名称下提升可读性
   final CardMaskColor maskColor;
 
   /// 是否为遥控器焦点卡片，焦点态高亮描边

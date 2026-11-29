@@ -53,7 +53,7 @@ class AppInfo {
     this.backgroundColor,
     this.imageAsset,
     this.textColor = Colors.white,
-    this.maskColor = CardMaskColor.black,
+    this.maskColor = CardMaskColor.none,
   });
 
   /// 卡片上显示的名称，如「哔哩哔哩」
@@ -80,7 +80,7 @@ class AppInfo {
   /// 卡片文字颜色，默认白，适配深色系卡面
   final Color textColor;
 
-  /// 卡面底部渐变蒙版，默认黑；none 时不画蒙版与投影，选中光效和放大照常保留
+  /// 卡面底部渐变蒙版，默认不使用；none 时不画蒙版与投影，选中光效和放大照常保留
   final CardMaskColor maskColor;
 
   /// 由底层启动参数反推类型，兼容旧配置：配了显式组件就是信号源，按 input 值区分
@@ -131,7 +131,7 @@ class AppInfo {
       backgroundColor: _parseColor(json['backgroundColor'] as String?),
       imageAsset: json['imageAsset'] as String?,
       textColor: _parseColor(json['textColor'] as String?) ?? Colors.white,
-      // 旧配置没有这个字段，按默认的黑蒙版处理
+      // 旧配置没有这个字段，按默认的不使用蒙版处理
       maskColor: _parseMaskColor(json['maskColor'] as String?),
     );
   }
@@ -158,11 +158,11 @@ class AppInfo {
     return argb == null ? null : Color(argb);
   }
 
-  /// 非法取值回落到黑蒙版，避免脏配置导致渲染异常
+  /// 缺省或非法取值回落到不使用蒙版，避免脏配置导致渲染异常
   static CardMaskColor _parseMaskColor(String? value) =>
       CardMaskColor.values.firstWhere(
         (color) => color.name == value,
-        orElse: () => CardMaskColor.black,
+        orElse: () => CardMaskColor.none,
       );
 
   static String? _colorToString(Color? color) =>

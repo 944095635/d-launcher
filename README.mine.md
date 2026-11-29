@@ -25,19 +25,19 @@ adb devices
 flutter build apk --release
 
 # 2. 安装到电视
-adb -s 192.168.1.107:5555 install -r build/app/outputs/flutter-apk/app-release.apk
+adb -s 192.168.1.103:5555 install -r build/app/outputs/flutter-apk/app-release.apk
 
 # 3. 手动拉起一次，让系统认识这个包
-adb -s 192.168.1.107:5555 shell am start -n com.ts.launcher/.MainActivity
+adb -s 192.168.1.103:5555 shell am start -n com.ts.launcher/.MainActivity
 
 # 4. 设为默认桌面
-adb -s 192.168.1.107:5555 shell cmd package set-home-activity com.ts.launcher/.MainActivity
+adb -s 192.168.1.103:5555 shell cmd package set-home-activity com.ts.launcher/.MainActivity
 
 # 5. 禁用小米桌面（必须在第 4 步之后）
-adb -s 192.168.1.107:5555 shell pm disable-user --user 0 com.mitv.tvhome
+adb -s 192.168.1.103:5555 shell pm disable-user --user 0 com.mitv.tvhome
 
 # 6. 撤销操作：卸载本 App（不想用 DLauncher 时执行）
-adb -s 192.168.1.107:5555 shell pm uninstall com.ts.launcher
+adb -s 192.168.1.103:5555 shell pm uninstall com.ts.launcher
 ```
 
 > 第 5 步必须用包级禁用；组件级写法会报 `SecurityException`。第 6 步是**撤销操作**：卸载本 App（`com.ts.launcher`），只移除 DLauncher，不动系统预装的小米桌面；执行后按文末命令把默认桌面设回小米桌面即可。
