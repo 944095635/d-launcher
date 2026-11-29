@@ -14,7 +14,7 @@ class App extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       themeMode: .dark,
       darkTheme: ThemeData(
-        fontFamily: 'ZCOOLQingKeHuangYou',
+        fontFamily: 'MiSans',
         colorScheme: ColorScheme.dark(
           primary: Colors.white,
         ),

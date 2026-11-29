@@ -126,43 +126,49 @@ class HomePage extends GetView<HomeController> {
                   ),
                 ),
                 // 日期与星期整体右缩进，避免与时间左端齐平显得突出
-                Row(
-                  spacing: 8,
-                  children: [
-                    Text(
-                      controller.date.value,
-                      // 日期与星期沿用时间的字体，保持视觉统一
-                      style: const TextStyle(
-                        fontSize: 22,
-                        color: Color.fromARGB(255, 230, 230, 230),
-                        shadows: _textShadows,
+                Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Text(
+                        controller.date.value,
+                        // 日期与星期沿用时间的字体，保持视觉统一
+                        style: const TextStyle(
+                          fontSize: 22,
+                          color: Color.fromARGB(255, 230, 230, 230),
+                          shadows: _textShadows,
+                        ),
                       ),
-                    ),
-                    Text(
-                      controller.weekday.value,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        color: Color.fromARGB(255, 220, 220, 220),
-                        shadows: _textShadows,
+                      Text(
+                        controller.weekday.value,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          color: Color.fromARGB(255, 220, 220, 220),
+                          shadows: _textShadows,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
 
           // 天气启动时拉取一次，未返回前显示占位，避免文字区域塌陷
-          Obx(
-            () => Text(
-              controller.weatherText.value.isEmpty
-                  ? '天气获取中…'
-                  : controller.weatherText.value,
-              textAlign: .end,
-              style: const TextStyle(
-                fontSize: 20,
-                color: Color.fromARGB(255, 220, 220, 220),
-                shadows: _textShadows,
+          Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: Obx(
+              () => Text(
+                controller.weatherText.value.isEmpty
+                    ? '天气获取中…'
+                    : controller.weatherText.value,
+                textAlign: .end,
+                style: const TextStyle(
+                  fontSize: 20,
+                  color: Color.fromARGB(255, 220, 220, 220),
+                  shadows: _textShadows,
+                ),
               ),
             ),
           ),

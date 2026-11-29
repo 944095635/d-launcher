@@ -74,9 +74,9 @@ flutter:
 
   # 本地字体：电视端无法联网，字体随包发布
   fonts:
-    - family: ZCOOLQingKeHuangYou
+    - family: MiSans
       fonts:
-        - asset: assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf
+        - asset: assets/fonts/MiSans-Normal.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
