@@ -117,7 +117,7 @@ class HomePage extends GetView<HomeController> {
                   controller.time.value,
                   // 字体继承全局 ZCOOL，只有 Regular 一种字重，不再指定 w300
                   style: const TextStyle(
-                    fontSize: 80,
+                    fontSize: 64,
                     // 行高压到字号的 0.8，黄块紧贴数字；按比例缩放，换字号/字体无需改这里
                     height: 1,
                     // 等宽数字：分钟变化时每行宽度恒定，避免 FittedBox 缩放跳动
