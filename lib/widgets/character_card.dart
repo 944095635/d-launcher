@@ -23,9 +23,6 @@ class CharacterCard extends StatelessWidget {
   /// 顶边相对底边的右移比例，决定斜切程度；外层布局按此补偿间隔
   static const skewRatio = 0.28;
 
-  /// 图片缓存超采系数：卡片经外层 FittedBox 放大显示，按逻辑尺寸解码会模糊
-  static const cacheOversample = 3.0;
-
   /// 右下角显示的 App 名称
   final String name;
 
@@ -50,7 +47,7 @@ class CharacterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 缓存尺寸 = 逻辑尺寸 × 设备像素比 × 超采系数，兼顾清晰度与解码开销
-    final cacheScale = MediaQuery.devicePixelRatioOf(context) * cacheOversample;
+    final cacheScale = MediaQuery.devicePixelRatioOf(context);
     // 焦点态平滑放大，配合光效强化选中反馈
     return AnimatedScale(
       scale: isFocused ? 1.06 : 1.0,
@@ -64,7 +61,7 @@ class CharacterCard extends StatelessWidget {
             color: backgroundColor,
             isFocused: isFocused,
             hasImage: imageAsset != null,
-            showEffects: maskColor.hasMask,
+            showShadow: maskColor.hasMask,
           ),
           child: ClipPath(
             clipper: _CardClipper(),
@@ -76,6 +73,8 @@ class CharacterCard extends StatelessWidget {
                     child: CachedNetworkImage(
                       imageUrl: imageAsset!,
                       fit: BoxFit.cover,
+                      // 卡片经 FittedBox 放大到电视大屏，低质量采样放大会出阶梯锯齿，提高插值质量
+                      filterQuality: FilterQuality.high,
                       // 只按高度缓存：cover 由高度撑满，宽度按比例推导必然够覆盖
                       memCacheHeight: (height * cacheScale).round(),
                       fadeInDuration: const Duration(milliseconds: 500),
@@ -171,7 +170,7 @@ class _CardPainter extends CustomPainter {
     required this.color,
     required this.isFocused,
     required this.hasImage,
-    required this.showEffects,
+    required this.showShadow,
   });
 
   /// 由 App 背景色决定卡面底色
@@ -183,14 +182,14 @@ class _CardPainter extends CustomPainter {
   /// 有贴图时贴图铺满卡面，底色被完全遮住，跳过绘制
   final bool hasImage;
 
-  /// 是否画投影和焦点光效；不用蒙版时只留放大，投影和光效都不画
-  final bool showEffects;
+  /// 是否画常态投影；选中光效与它无关，任何蒙版档位都会画
+  final bool showShadow;
 
   @override
   void paint(Canvas canvas, Size size) {
     final path = _buildCardPath(size);
-    // 投影：不用蒙版时连同光效一起去掉，只保留放大反馈
-    if (showEffects) {
+    // 常态投影：不用蒙版时不要这圈黑影，与是否选中无关
+    if (showShadow) {
       canvas.drawPath(
         path,
         Paint()
@@ -198,12 +197,17 @@ class _CardPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
       );
     }
-    // 有贴图时底色被完全盖住，不必再画
+    // 有贴图时底色被完全盖住，不必再画；斜切边缘开抗锯齿避免硬边锯齿
     if (!hasImage) {
-      canvas.drawPath(path, Paint()..color = color);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..isAntiAlias = true,
+      );
     }
-    // 焦点态光效：不用蒙版时跳过，只保留外层 AnimatedScale 的放大反馈
-    if (isFocused && showEffects) {
+    // 焦点态光效：任何蒙版档位都画，不使用蒙版时也有清晰选中反馈
+    if (isFocused) {
       // 外层大范围柔光
       canvas.drawPath(
         path,
@@ -222,13 +226,14 @@ class _CardPainter extends CustomPainter {
           ..strokeWidth = 6
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
       );
-      // 内层清晰白边
+      // 内层清晰白边：细描边开抗锯齿，避免斜切边上有阶梯感
       canvas.drawPath(
         path,
         Paint()
           ..color = Colors.white54
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
+          ..strokeWidth = 2
+          ..isAntiAlias = true,
       );
     }
   }
@@ -238,5 +243,5 @@ class _CardPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.isFocused != isFocused ||
       oldDelegate.hasImage != hasImage ||
-      oldDelegate.showEffects != showEffects;
+      oldDelegate.showShadow != showShadow;
 }

@@ -42,7 +42,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   static const _weekdays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
 
   /// 首页固定展示的卡片数量，焦点走到第 5 张时窗口整体左移一张
-  static const visibleCardCount = 4;
+  static const visibleCardCount = 12;
 
   /// 时钟检查间隔：30 秒足够，回前台会另行立即校正
   static const _clockInterval = Duration(seconds: 30);

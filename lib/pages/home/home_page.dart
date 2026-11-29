@@ -80,29 +80,16 @@ class HomePage extends GetView<HomeController> {
             ),
           ),
         ),
-        // 内容层同样铺满，给 Row 的 Expanded 与 stretch 提供紧约束
-        Container(
+        // 内容层铺满，分成上下两块：各自 Expanded 拿到紧约束，FittedBox 才能正确缩放
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-          child: Row(
-            // 两块之间间隔一致，用 spacing 统一，无需逐个插间距组件
-            spacing: 30,
+          child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              // 左侧时钟占四成，右侧卡片占六成
-              Expanded(flex: 3, child: _buildClock()),
-              Expanded(
-                flex: 5,
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    Spacer(),
-                    Expanded(
-                      flex: 2,
-                      child: _buildCards(),
-                    ),
-                  ],
-                ),
-              ),
+              // 时钟贴左上、卡片贴左下，中间自然空开。
+              // 两个 flex 决定上下高度配比：卡片区占比越小，FittedBox 等比缩放后卡片越小，按需调这两个数
+              Expanded(child: _buildClock()),
+              _buildCards(),
             ],
           ),
         ),
@@ -110,13 +97,14 @@ class HomePage extends GetView<HomeController> {
     );
   }
 
-  /// 左侧时钟：按内容自适应后整体等比缩放到可用空间，避免溢出
+  /// 左上角时钟：内容超出上半区时整体缩小，避免溢出
   Widget _buildClock() {
     return FittedBox(
-      fit: BoxFit.none,
+      fit: BoxFit.scaleDown,
       alignment: Alignment.topLeft,
       // 不设固定尺寸，Column 按内容布局；FittedBox 拿到真实尺寸再统一缩放
       child: Column(
+        mainAxisSize: .min,
         crossAxisAlignment: .start,
         children: [
           Obx(
@@ -129,7 +117,7 @@ class HomePage extends GetView<HomeController> {
                   controller.time.value,
                   // 字体继承全局 ZCOOL，只有 Regular 一种字重，不再指定 w300
                   style: const TextStyle(
-                    fontSize: 120,
+                    fontSize: 80,
                     // 行高压到字号的 0.8，黄块紧贴数字；按比例缩放，换字号/字体无需改这里
                     height: 1,
                     // 等宽数字：分钟变化时每行宽度恒定，避免 FittedBox 缩放跳动
@@ -183,7 +171,7 @@ class HomePage extends GetView<HomeController> {
     );
   }
 
-  /// 右侧应用卡片：固定渲染 4 张，焦点越过第 4 张时窗口整体左移一张
+  /// 左下角应用卡片：固定渲染 4 张，焦点越过第 4 张时窗口整体左移一张
   Widget _buildCards() {
     // 卡片横向步长，小于卡宽以保留原来层叠的视觉效果
     const step = 160.0;
@@ -194,7 +182,6 @@ class HomePage extends GetView<HomeController> {
       onKeyEvent: _onKeyEvent,
       child: FittedBox(
         fit: BoxFit.contain,
-        alignment: Alignment.bottomRight,
         child: SizedBox(
           // 容器按固定 4 张的占位计算，改卡片尺寸时需同步这里
           width: 30 + (visible - 1) * step + CharacterCard.width + 30,
@@ -205,10 +192,11 @@ class HomePage extends GetView<HomeController> {
               final count = controller.apps.length;
               // 焦点进入第 5 张起窗口右端跟着走，左端同步滑出；到末尾就停住
               final maxStart = count > visible ? count - visible : 0;
-              final start = (focused - (visible - 1)).clamp(0, maxStart).toInt();
-              // 不足 4 张时把卡片排到右侧槽位，右端与满屏时对齐
+              final start = (focused - (visible - 1))
+                  .clamp(0, maxStart)
+                  .toInt();
+              // 卡片从左侧槽位起排，整组贴左下角
               final shown = (count - start).clamp(0, visible).toInt();
-              final rightOffset = visible - shown;
               return Stack(
                 children: [
                   for (var i = 0; i < shown; i++)
@@ -217,12 +205,13 @@ class HomePage extends GetView<HomeController> {
                       key: ValueKey(controller.apps[start + i]),
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeOut,
-                      left: 30 + (i + rightOffset) * step,
+                      left: 30 + i * step,
                       top: 30,
                       child: CharacterCard(
                         name: controller.apps[start + i].name,
                         backgroundColor:
-                            controller.apps[start + i].backgroundColor ?? Colors.black,
+                            controller.apps[start + i].backgroundColor ??
+                            Colors.black,
                         imageAsset: controller.apps[start + i].imageAsset,
                         textColor: controller.apps[start + i].textColor,
                         maskColor: controller.apps[start + i].maskColor,
